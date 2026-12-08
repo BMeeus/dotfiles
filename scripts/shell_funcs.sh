@@ -9,7 +9,7 @@
 
 VIM="gvim"
 REPOS=($(ls -d /home/bmeeus/Documents/Overleaf/*/ | grep -v tmp/$))
-REPOS+=( /home/bmeeus/dotfiles /home/bmeeus/TLabTemplates /home/bmeeus/PycharmProjects/symresearch /home/bmeeus/PycharmProjects/stoch_imp )
+REPOS+=( /home/bmeeus/dotfiles /home/bmeeus/TLabTemplates )
 TDIR=/home/bmeeus/dotfiles/templates
 NDIR=/home/bmeeus/research/notes
 OBS=/home/bmeeus/Documents/Obsidian_Vaults/General
