@@ -40,6 +40,7 @@ def create_matrix_placeholders(snip):
 
 	# Expand anonymous snippet
 	snip.expand_anon(anon_snippet_body)
+	return
 
 def create_matrix(cols, rows, sep, start, end):
 	res = ""
@@ -55,7 +56,7 @@ def create_matrix(cols, rows, sep, start, end):
 endglobal
 
 post_jump "create_matrix_placeholders(snip)"
-snippet '(\d+),(\d+)mat' "nxm matrix" br
+snippet '(\d+),(\d+)mat' "nxm matrix" r
 \begin{pmatrix}
 `!p
 snip.rv = create_matrix(match.group(1), match.group(2), "&", "\t", "\\\\\\\\\n")

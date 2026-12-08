@@ -9,10 +9,11 @@
 
 VIM="gvim"
 REPOS=($(ls -d /home/bmeeus/Documents/Overleaf/*/ | grep -v tmp/$))
-REPOS+=( /home/bmeeus/dotfiles /home/bmeeus/TLabTemplates )
+REPOS+=( /home/bmeeus/dotfiles /home/bmeeus/TLabTemplates /home/bmeeus/PycharmProjects/symresearch /home/bmeeus/PycharmProjects/stoch_imp )
 TDIR=/home/bmeeus/dotfiles/templates
 NDIR=/home/bmeeus/research/notes
 OBS=/home/bmeeus/Documents/Obsidian_Vaults/General
+TODAY=$(date +%Y-%m-%d)
 
 # StartDay
 # --------------------------------------------------------------------------------------
@@ -78,7 +79,7 @@ StartDay () {
     done
 
     # Make notes dir
-    mkdir -p $NDIR/$(date +%Y-%m-%d); cd $NDIR/$(date +%Y-%m-%d)
+    mkdir -p $NDIR/$TODAY; cd $NDIR/$TODAY
     # Create xournal notebook
     if [[ $APPEND = true ]]; then
 	echo Appending to Notebook of $PREVDATE
@@ -86,20 +87,20 @@ StartDay () {
     else
 	cp $TDIR/template_DN.xopp note.xopp
     fi
-    # gnome-terminal --tab -- bash -c "xournalpp note.xopp"
+    export NBOPENED=false
 
     # Create Tex notebook
     cp $TDIR/template_DN.tex note.tex
-    # $VIM note.tex
+    export TNBOPENED=false
 
     # Create daily note
     cd $OBS 
     git pull
-    cp $TDIR/template_DN.md ./Dailies/$(date +%Y-%m-%d).md
+    cp $TDIR/template_DN.md ./Dailies/$TODAY.md
     
     # Open obsidian and daily note
     gnome-terminal --tab -- bash -c "/snap/obsidian/current/app/obsidian --no-sandbox"
-    vim ./Dailies/$(date +%Y-%m-%d).md
+    vim ./Dailies/$TODAY.md
 }
 
 # DN
@@ -107,7 +108,7 @@ StartDay () {
 # Opens Daily Note
 # --------------------------------------------------------------------------------------
 DN () {
-    OpenObs ./Dailies/$(date +%Y-%m-%d).md
+    OpenObs ./Dailies/$TODAY.md
     exit
 }
 
@@ -116,7 +117,8 @@ DN () {
 # Opens Xournal notebook
 # --------------------------------------------------------------------------------------
 NB () {
-    gnome-terminal --tab -- bash -c "xournalpp /home/bmeeus/research/notes/$(date +%Y-%m-%d)/note.xopp"
+    exprort NBOPENED=true
+    gnome-terminal --tab -- bash -c "xournalpp /home/bmeeus/research/notes/$TODAY/note.xopp"
 }
 
 # TNB
@@ -124,7 +126,9 @@ NB () {
 # Opens Tex notebook
 # --------------------------------------------------------------------------------------
 TNB () {
-    $VIM /home/bmeeus/research/notes/$(date +%Y-%m-%d)/note.tex
+    export TNBOPENED=true
+    cd /home/bmeeus/research/notes/
+    $VIM $TODAY/note.tex
 }
 
 check_staged () {
@@ -180,8 +184,14 @@ EndDay () {
 	    return 1
 	fi
     fi 
+    
+    if [[ $TNBOPENED = false ]] && [[ $NBOPENED = false ]]
+    then
+	rm -rf $NDIR/$TODAY
+    fi
+
     cd $OBS
-    git add -A && git commit -m "Daily commit $(date +%Y-%m-%d)" && git push
+    git add -A && git commit -m "Daily commit $TODAY" && git push
     poweroff
 }
 
@@ -239,6 +249,7 @@ MoveWithLink () {
 }
 
 LinkResearch () {
+    OLDDIR=$PWD
     if [[ $1 == "-h" ]]
     then
 	echo 'Specify project (default PWD) then select note'        
@@ -258,16 +269,22 @@ LinkResearch () {
     do
         case $NOTE in
             NB)
-		ln -s $NDIR/$(date +%Y-%m-%d)/note.xopp "$PROJ/note_$(date +%Y-%m-%d).xopp"
+		ln -s $NDIR/$TODAY/note.xopp "$PROJ/note_$TODAY.xopp"
 		break
                 ;;
 	    TNB)
-		ln -s $NDIR/$(date +%Y-%m-%d)/note.tex "$PROJ/note_$(date +%Y-%m-%d).tex"
+		cp $TDIR/note_compile.tex $NDIR/$TODAY/note_compile.tex
+		cd $NDIR/$TODAY/
+		latexmk ./note_compile.tex -auxdir=./aux -outdir=$PROJ -jobname="note_$TODAY" -silent
+		rm -rf ./aux/
+		rm note_compile.tex
+		cd $OLDDIR
 		break
 	        ;;
 	    BOTH)
-		ln -s $NDIR/$(date +%Y-%m-%d)/note.xopp "$PROJ/note_$(date +%Y-%m-%d).xopp"
-		ln -s $NDIR/$(date +%Y-%m-%d)/note.tex "$PROJ/note_$(date +%Y-%m-%d).tex"
+		ln -s $NDIR/$TODAY/note.xopp "$PROJ/note_$TODAY.xopp"
+		cp $TDIR/note_compiler.tex $NDIR/$TODAY/note_compiler.tex
+		latexmk note_compiler.tex -auxdir=./aux -outdir=$PROJ -jobname="note_$TODAY"
 		break
 	        ;;
             *)
