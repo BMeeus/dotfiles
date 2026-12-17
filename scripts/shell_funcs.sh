@@ -98,6 +98,8 @@ StartDay () {
     git pull
     cp $TDIR/template_DN.md ./Dailies/$TODAY.md
     
+    # Open browser
+    gnome-terminal --tab -- bash -c "librewolf"
     # Open obsidian and daily note
     gnome-terminal --tab -- bash -c "/snap/obsidian/current/app/obsidian --no-sandbox"
     vim ./Dailies/$TODAY.md
