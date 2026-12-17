@@ -13,3 +13,4 @@ export DOT=/home/bmeeus/dotfiles
 alias OLtoken='cat ~/Documents/Overleaf/token.txt | xclip -selection clipboard | echo "Token copied to clipboard"'
 alias eRC='gvim ~/.bashrc'
 alias sRC='source ~/.bashrc'
+alias ggez='poweroff'
